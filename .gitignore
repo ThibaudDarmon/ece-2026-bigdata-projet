@@ -1,0 +1,5 @@
+**/secret-s3.yaml
+snapshots/
+__pycache__/
+*.log
+.env
