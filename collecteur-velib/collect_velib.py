@@ -15,6 +15,7 @@ Dépendance : boto3 (pip install boto3).
 """
 import os
 import sys
+import time
 import urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -90,7 +91,14 @@ def main():
         return 0
 
     log(f"Téléchargement de {SOURCE_URL}")
-    data = download(SOURCE_URL)
+    # L'export CSV est parfois tronqué (ex. 74 Ko au lieu de ~200 Ko) : on retente.
+    min_lines = int(os.environ.get("MIN_LINES", "1000")) if ext == "csv" else 0
+    for attempt in range(1, 4):
+        data = download(SOURCE_URL)
+        if data.count(b"\n") >= min_lines:
+            break
+        log(f"Export incomplet ({data.count(b'\n')} lignes), nouvel essai {attempt}/3 dans 20 s.")
+        time.sleep(20)
     if len(data) < 1000:
         raise RuntimeError(f"Fichier suspect ({len(data)} octets) : {data[:200]!r}")
     log(f"{len(data) / 1024:.0f} Ko reçus.")
