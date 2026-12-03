@@ -13,6 +13,7 @@ Collecteur de snapshots Vélib -> S3.
 Toute la configuration passe par des variables d'environnement (voir README.md).
 Dépendance : boto3 (pip install boto3).
 """
+import gzip
 import os
 import sys
 import time
@@ -58,7 +59,9 @@ def download(url):
     with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
         if resp.status != 200:
             raise RuntimeError(f"HTTP {resp.status} sur {url}")
-        return resp.read()
+        data = resp.read()
+    # Le serveur renvoie parfois le fichier compressé en gzip sans qu'on l'ait demandé.
+    return gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
 
 
 def count_existing(s3):
