@@ -1,0 +1,68 @@
+# CronJob de collecte Vélib -> S3
+#
+# Planning : lundi 30 novembre 2026, heure de Paris,
+#   matin : 8h00, 8h10, 8h20, 8h30, 8h40, 8h50   (6 fichiers)
+#   soir  : 17h00, 17h10, 17h20, 17h30, 17h40, 17h50 (6 fichiers)
+#   => 12 fichiers, puis le script refuse d'en ajouter (MAX_FILES).
+#
+# Prérequis : la ConfigMap contenant le script (voir README) :
+#   kubectl create configmap velib-collector-script --from-file=collect_velib.py
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: velib-snapshots
+  labels:
+    app: velib-collector
+spec:
+  # minute heure jour-du-mois mois jour-de-semaine
+  schedule: "0-50/10 8,17 30 11 *"
+  # Interprète le schedule en heure de Paris (champ stable depuis Kubernetes 1.27).
+  # Sans lui, le schedule serait en UTC (8h Paris = 7h UTC en hiver).
+  timeZone: "Europe/Paris"
+  concurrencyPolicy: Forbid          # jamais deux collectes en même temps
+  startingDeadlineSeconds: 300       # si un passage est raté de plus de 5 min, on le saute
+  successfulJobsHistoryLimit: 12     # garder les 12 Jobs pour lire leurs logs
+  failedJobsHistoryLimit: 5
+  suspend: false                     # passer à true pour mettre en pause
+  jobTemplate:
+    spec:
+      backoffLimit: 2                # 2 nouvelles tentatives en cas d'échec
+      activeDeadlineSeconds: 240     # un Job ne dure jamais plus de 4 min
+      template:
+        metadata:
+          labels:
+            app: velib-collector
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: collector
+              image: python:3.12-slim
+              command: ["/bin/sh", "-c"]
+              args:
+                - pip install --quiet --no-cache-dir boto3 && python /app/collect_velib.py
+              env:
+                - name: S3_BUCKET
+                  value: "mon-bucket-velib"        # <-- à adapter
+                - name: S3_PREFIX
+                  value: "velib"
+                - name: AWS_DEFAULT_REGION
+                  value: "eu-west-3"               # <-- à adapter
+                - name: S3_ENDPOINT_URL
+                  value: ""                        # vide = AWS ; ex. http://minio.minio.svc:9000
+                - name: MAX_FILES
+                  value: "12"
+                - name: TZ_NAME
+                  value: "Europe/Paris"
+              envFrom:
+                - secretRef:
+                    name: velib-s3-credentials
+              volumeMounts:
+                - name: script
+                  mountPath: /app
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits:   { cpu: 500m, memory: 256Mi }
+          volumes:
+            - name: script
+              configMap:
+                name: velib-collector-script

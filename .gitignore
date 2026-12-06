@@ -1,5 +1,22 @@
+# Secrets (NE JAMAIS COMMITTER)
 **/secret-s3.yaml
-snapshots/
-__pycache__/
-*.log
+*.env
 .env
+s3.env
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+
+# DuckDB & dbt générés
+*.duckdb
+*.duckdb.wal
+init.sql
+target/
+dbt_packages/
+logs/
+
+# Fichiers temporaires
+snapshots/
+*.log

@@ -1,0 +1,21 @@
+[project]
+name = "ece-2026-bigdata-projet"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Arys Kessali", email = "132885789+aryskessali@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "boto3>=1.44.19",
+    "dbt-duckdb>=1.11.1",
+    "duckdb>=2.0.1",
+    "pandas>=3.1.2",
+]
+
+[project.scripts]
+ece-2026-bigdata-projet = "ece_2026_bigdata_projet:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
