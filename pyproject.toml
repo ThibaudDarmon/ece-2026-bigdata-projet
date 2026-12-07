@@ -11,6 +11,8 @@ dependencies = [
     "dbt-duckdb>=1.11.1",
     "duckdb>=2.0.1",
     "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pyiceberg[sql-sqlite]>=0.12.0",
 ]
 
 [project.scripts]
