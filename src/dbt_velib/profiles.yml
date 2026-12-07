@@ -1,0 +1,17 @@
+dbt_velib:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: '/tmp/velib_dbt.duckdb'
+      extensions:
+        - httpfs
+      secrets:
+        - type: s3
+          key_id: "{{ env_var('AWS_ACCESS_KEY_ID') }}"
+          secret: "{{ env_var('AWS_SECRET_ACCESS_KEY') }}"
+          session_token: "{{ env_var('AWS_SESSION_TOKEN') }}"
+          endpoint: "s3.seaweedfs.adm.adaltas.cloud"
+          region: "us-east-1"
+          url_style: "path"
+          use_ssl: true

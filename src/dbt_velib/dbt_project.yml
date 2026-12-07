@@ -1,0 +1,15 @@
+name: 'dbt_velib'
+version: '1.0.0'
+profile: 'dbt_velib'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  dbt_velib:
+    silver:
+      +materialized: external
+      +format: parquet
+    gold:
+      +materialized: external
+      +format: parquet

@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dim_station
+    columns:
+      - name: station_id
+        tests: [unique, not_null]
+      - name: nom_station
+        tests: [not_null]
+      - name: commune
+        tests: [not_null]
+
+  - name: stg_velib_snapshots
+    columns:
+      - name: station_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_station')
+                field: station_id
+      - name: nom_station
+        tests: [not_null]
+      - name: commune
+        tests: [not_null]
+      - name: capacite
+        tests: [not_null]
+      - name: fenetre
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['matin', 'soir']
+
+  - name: gold_commune_fenetre
+    columns:
+      - name: commune
+        tests: [not_null]
+      - name: fenetre
+        tests: [not_null]
