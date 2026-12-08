@@ -7,6 +7,8 @@
 - [`collecteur-velib/`](collecteur-velib/) : script Python + CronJob Kubernetes qui collecte 12 snapshots
   de la disponibilité temps réel (source : [data.gouv.fr](https://www.data.gouv.fr/datasets/velib-velos-et-bornes-disponibilite-temps-reel))
   et les dépose sur S3. Voir son [README](collecteur-velib/README.md).
+- [`docs/REPRODUCTIBILITE.md`](docs/REPRODUCTIBILITE.md) : procédure pas à pas pour rejouer tout le pipeline
+  (dbt + DuckDB, benchmark, PySpark, Iceberg) sur un autre compte Onyxia, avec les captures à prendre.
 
 ## Données
 
