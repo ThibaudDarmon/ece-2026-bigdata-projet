@@ -1,13 +1,11 @@
-@page { size: A4; margin: 2cm 1.8cm; }
-body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.45; color: #222; max-width: none; margin: 0; padding: 0; }
-header#title-block-header { text-align: center; margin: 4cm 0 2cm; page-break-after: always; }
-h1.title { font-size: 24pt; margin-bottom: .3em; } p.subtitle { font-size: 15pt; color: #555; }
-p.author, p.date { font-size: 12pt; }
-h1 { font-size: 15pt; color: #2b6cb0; border-bottom: 1px solid #cbd5e0; padding-bottom: 3px; margin-top: 1.4em; page-break-after: avoid; }
-h2 { font-size: 12pt; page-break-after: avoid; }
-table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: .8em 0; page-break-inside: avoid; }
-th, td { border: 1px solid #cbd5e0; padding: 3px 6px; } th { background: #edf2f7; }
-code { font-size: 9pt; background: #f4f4f4; padding: 0 2px; }
-figure { text-align: center; margin: 1em 0; page-break-inside: avoid; } figcaption { font-size: 9pt; color: #555; font-style: italic; }
+@page { size: A4; margin: 1.3cm 1.5cm; }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.2pt; line-height: 1.35; color: #222; max-width: none; margin: 0; padding: 0; }
+header#title-block-header { text-align: left; margin: 0 0 .3em; }
+h1.title { font-size: 14pt; margin: 0; color: #1a365d; } p.subtitle { font-size: 9.5pt; color: #555; margin: .2em 0 0; }
+h1 { font-size: 11pt; color: #2b6cb0; border-bottom: 1px solid #cbd5e0; padding-bottom: 1px; margin: .9em 0 .35em; page-break-after: avoid; }
+p { margin: .35em 0; }
+table { border-collapse: collapse; width: 100%; font-size: 8.2pt; margin: .45em 0; page-break-inside: avoid; }
+th, td { border: 1px solid #cbd5e0; padding: 2px 4px; vertical-align: top; } th { background: #edf2f7; }
+code { font-size: 7.8pt; background: #f4f4f4; padding: 0 2px; }
+figure { text-align: center; margin: .4em 0; page-break-inside: avoid; } figcaption { font-size: 7.5pt; color: #555; font-style: italic; }
 img { max-width: 100%; }
-.placeholder { border: 2px dashed #e53e3e; color: #c53030; padding: .8em; text-align: center; margin: 1em 0; }
