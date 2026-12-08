@@ -39,7 +39,7 @@ VSCode-PySpark d'Onyxia ; le bucket est déduit de `$KUBERNETES_NAMESPACE`, sans
 | Alternative envisagée | Notre mesure | Décision |
 |---|---|---|
 | Flux GBFS JSON (`station_status` + `station_information`) au lieu de l'export CSV | 750 Ko par relevé contre 194 Ko en CSV : 18 relevés feraient environ 13,5 Mo, hors de la limite de 5 Mo, et exigent une jointure | Écarté ; CSV retenu |
-| Requêter directement les CSV (Bronze) | Parquet Silver : **-81,6 % de stockage** et requête d'agrégation **21× plus rapide** (DuckDB, sans cache) [06] | Parquet pour Silver et Gold |
+| Requêter directement les CSV (Bronze) | Parquet Silver : **-81,6 % de stockage** et requête d'agrégation **22× plus rapide** (DuckDB, sans cache) [06] | Parquet pour Silver et Gold |
 | Spark comme moteur principal | `dbt build` complet (4 modèles + 14 tests) en **5,2 s** [02], contre **32,1 s** pour le pipeline PySpark [03], dont l'essentiel en démarrage de la JVM | DuckDB en principal ; Spark gardé pour la vérification et le passage à l'échelle |
 | Dossier de Parquet simple pour l'historique | Pas de versions ni d'écriture atomique ; Iceberg : 2 snapshots relus à l'identique [04] | Iceberg (catalogue SQL local) |
 
@@ -107,6 +107,6 @@ vides) ; les écarts entre communes deviendraient statistiquement interprétable
 | [02] | `02_dbt_build_pass.png` | `dbt build` : 4 modèles, 14 tests, `PASS=18` (7 déc. 2026, 11h29 UTC) |
 | [03] | `03_pyspark_run.png` | Pipeline PySpark 4.3 : 27 450 lignes, 6 100 réparées, Gold par commune (7 déc. 2026) |
 | [04] | `04_iceberg_timetravel_verif.png` | Iceberg 2 snapshots, *time travel*, vérification croisée 0 écart (7 déc. 2026) |
-| [05] | `05_s3_processed.png` *(à fournir)* | Contenu S3 des données traitées (`processed/`, `warehouse_iceberg/`) |
-| [06] | `06_benchmark.png` *(à fournir)* | Sortie de `benchmark_csv_vs_parquet.py` |
+| [05] | `05_s3_processed.png` | Contenu S3 des données traitées (`processed/`, `warehouse_iceberg/`, 8 déc. 2026) |
+| [06] | `06_benchmark.png` | Sortie de `benchmark_csv_vs_parquet.py` (8 déc. 2026) |
 
