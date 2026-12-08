@@ -10,6 +10,7 @@ dependencies = [
     "boto3>=1.44.19",
     "dbt-duckdb>=1.11.1",
     "duckdb>=2.0.1",
+    "matplotlib>=3.11.2",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
     "pyiceberg[sql-sqlite]>=0.12.0",
