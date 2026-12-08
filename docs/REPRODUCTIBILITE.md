@@ -130,8 +130,8 @@ d'un run à l'autre, c'est normal), puis les tableaux Matin vs Soir.
 Attendu : `Silver PySpark : 27,450 lignes | Réparées : 6,100 | Communes nulles restantes : 0`,
 le TOP 10 Gold, puis `Pipeline PySpark terminé en … s.`
 
-📸 **Capture `08_pyspark_run_thibaud.png`** : la ligne `Lecture Bronze S3 … s3a://user-t-darmon-ece/raw/velib`, la ligne Silver et le TOP 10.
-(Les logs Spark sont longs : faire défiler pour que ces lignes soient à l'écran.)
+📸 **Capture `08_pyspark_run_thibaud.png`** : l'en-tête `Namespace : … | Date : …`, la ligne `Lecture Bronze S3 … s3a://user-t-darmon-ece/raw/velib`, la ligne Silver et le TOP 10.
+(Les logs Spark sont longs : agrandir le terminal ou faire deux captures, `08a_` et `08b_`, pour que l'en-tête et le résultat soient visibles.)
 
 ## 7. Iceberg (2 snapshots + Time Travel) et vérification croisée DuckDB / PySpark
 
