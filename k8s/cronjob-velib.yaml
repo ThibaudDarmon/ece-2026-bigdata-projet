@@ -1,32 +1,37 @@
-# CronJob de collecte Vélib -> S3
+# CronJob de collecte Vélib -> S3 (couche Bronze).
 #
-# Planning : lundi 30 novembre 2026, heure de Paris,
-#   matin : 8h00, 8h10, 8h20, 8h30, 8h40, 8h50   (6 fichiers)
-#   soir  : 17h00, 17h10, 17h20, 17h30, 17h40, 17h50 (6 fichiers)
-#   => 12 fichiers, puis le script refuse d'en ajouter (MAX_FILES).
+# La collecte du projet est TERMINÉE (3 et 4 décembre 2026, 18 fichiers déjà sur S3),
+# le CronJob est donc livré suspendu (suspend: true). Pour relancer une campagne :
+#   kubectl patch cronjob velib-snapshots -p '{"spec":{"suspend":false}}'
 #
-# Prérequis : la ConfigMap contenant le script (voir README) :
-#   kubectl create configmap velib-collector-script --from-file=collect_velib.py
+# Planning : jours ouvrés, heure de Paris, toutes les 10 min de 8h00 à 8h50 et de 17h00 à 17h50.
+# Clés produites : s3://<bucket>/raw/velib/<date>/<matin|soir>/velib_<horodatage>.csv
+# (exactement le chemin lu par dbt et PySpark : raw/velib/*/*/*.csv).
+#
+# Prérequis (voir k8s/README.md) :
+#   - ConfigMap velib-pipeline-config  (configmap-pipeline.yaml)
+#   - Secret    velib-s3-credentials   (secret-s3.example.yaml)
+#   - ConfigMap velib-collector-script (créée par creer-configmaps-code.sh)
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: velib-snapshots
   labels:
     app: velib-collector
+    app.kubernetes.io/part-of: velib-pipeline
 spec:
   # minute heure jour-du-mois mois jour-de-semaine
-  schedule: "0-50/10 8,17 30 11 *"
-  # Interprète le schedule en heure de Paris (champ stable depuis Kubernetes 1.27).
-  # Sans lui, le schedule serait en UTC (8h Paris = 7h UTC en hiver).
+  schedule: "0-50/10 8,17 * * 1-5"
+  # Schedule interprété en heure de Paris (champ stable depuis Kubernetes 1.27).
   timeZone: "Europe/Paris"
+  suspend: true                      # collecte terminée ; passer à false pour relancer
   concurrencyPolicy: Forbid          # jamais deux collectes en même temps
-  startingDeadlineSeconds: 300       # si un passage est raté de plus de 5 min, on le saute
-  successfulJobsHistoryLimit: 12     # garder les 12 Jobs pour lire leurs logs
+  startingDeadlineSeconds: 300       # un passage raté de plus de 5 min est sauté
+  successfulJobsHistoryLimit: 12
   failedJobsHistoryLimit: 5
-  suspend: false                     # passer à true pour mettre en pause
   jobTemplate:
     spec:
-      backoffLimit: 2                # 2 nouvelles tentatives en cas d'échec
+      backoffLimit: 2
       activeDeadlineSeconds: 240     # un Job ne dure jamais plus de 4 min
       template:
         metadata:
@@ -41,24 +46,17 @@ spec:
               args:
                 - pip install --quiet --no-cache-dir boto3 && python /app/collect_velib.py
               env:
-                - name: S3_BUCKET
-                  value: "mon-bucket-velib"        # <-- à adapter
-                - name: S3_PREFIX
-                  value: "velib"
-                - name: AWS_DEFAULT_REGION
-                  value: "eu-west-3"               # <-- à adapter
-                - name: S3_ENDPOINT_URL
-                  value: ""                        # vide = AWS ; ex. http://minio.minio.svc:9000
                 - name: MAX_FILES
                   value: "12"
-                - name: TZ_NAME
-                  value: "Europe/Paris"
               envFrom:
+                - configMapRef:
+                    name: velib-pipeline-config
                 - secretRef:
                     name: velib-s3-credentials
               volumeMounts:
                 - name: script
                   mountPath: /app
+                  readOnly: true
               resources:
                 requests: { cpu: 50m, memory: 128Mi }
                 limits:   { cpu: 500m, memory: 256Mi }

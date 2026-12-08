@@ -1,0 +1,57 @@
+# Job Apache Iceberg (PyIceberg + DuckDB) : table Iceberg sur S3 avec 2 snapshots,
+# Time Travel, puis vérification croisée Gold dbt vs Gold PySpark (0 écart attendu).
+#
+# À lancer APRÈS velib-dbt-silver-gold et velib-pyspark-etl (il lit leurs sorties) :
+#   kubectl wait --for=condition=complete job/velib-dbt-silver-gold job/velib-pyspark-etl --timeout=40m
+#   kubectl apply -f k8s/job-iceberg-verif.yaml
+#   kubectl logs -f job/velib-iceberg-verif
+#
+# pipeline_iceberg_et_verif.py lit les clés via le profil AWS "default" :
+# le conteneur écrit donc ~/.aws/credentials à partir du Secret avant de lancer le script.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: velib-iceberg-verif
+  labels:
+    app: velib-iceberg
+    app.kubernetes.io/part-of: velib-pipeline
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: velib-iceberg
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: iceberg
+          image: python:3.14-slim
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              pip install --quiet --no-cache-dir boto3 "duckdb>=2.0.1" "pandas>=3.1.2" "pyarrow>=26.0.1" "pyiceberg[sql-sqlite]>=0.12.0"
+              mkdir -p "$HOME/.aws"
+              printf '[default]\naws_access_key_id = %s\naws_secret_access_key = %s\naws_session_token = %s\n' \
+                "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" "$AWS_SESSION_TOKEN" > "$HOME/.aws/credentials"
+              python /app/pipeline_iceberg_et_verif.py
+          envFrom:
+            - configMapRef:
+                name: velib-pipeline-config
+            - secretRef:
+                name: velib-s3-credentials
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits:   { cpu: "1",  memory: 2Gi }
+      volumes:
+        - name: code
+          configMap:
+            name: velib-pyspark-code
+            items:
+              - { key: pipeline_iceberg_et_verif.py, path: pipeline_iceberg_et_verif.py }

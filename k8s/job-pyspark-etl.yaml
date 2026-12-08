@@ -1,0 +1,67 @@
+# Job PySpark 4.3 : Bronze (CSV) -> Silver et Gold (Parquet sur S3), version Spark du pipeline dbt.
+# Équivalent Kubernetes de src/scripts/run_pyspark.sh.
+#
+# pipeline_pyspark.py fixe master("local[2]") : le driver fait tout le calcul dans ce pod,
+# d'où les 2 CPU et ~3 Go de mémoire (driver.memory = 1536m + overhead JVM / Python).
+# Le connecteur S3A (hadoop-aws, même version que le Hadoop 3.5.0 de Spark 4.3.0)
+# est téléchargé au démarrage via --packages.
+# Variante "Spark Operator" : voir sparkapplication-pyspark.yaml.
+#
+#   kubectl apply -f k8s/job-pyspark-etl.yaml
+#   kubectl logs -f job/velib-pyspark-etl
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: velib-pyspark-etl
+  labels:
+    app: velib-pyspark
+    app.kubernetes.io/part-of: velib-pipeline
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 2400
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: velib-pyspark
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: spark
+          image: apache/spark:4.3.0-python3
+          command: ["/opt/spark/bin/spark-submit"]
+          args:
+            - --packages
+            - org.apache.hadoop:hadoop-aws:3.5.0
+            - --conf
+            - spark.jars.ivy=/tmp/.ivy2
+            - /app/pipeline_pyspark.py
+          env:
+            - name: PYSPARK_PYTHON
+              value: python3
+            - name: PYSPARK_DRIVER_PYTHON
+              value: python3
+            - name: HOME
+              value: /tmp
+          envFrom:
+            - configMapRef:
+                name: velib-pipeline-config
+            - secretRef:
+                name: velib-s3-credentials
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests: { cpu: "1", memory: 2Gi }
+            limits:   { cpu: "2", memory: 3Gi }
+      volumes:
+        - name: code
+          configMap:
+            name: velib-pyspark-code
+            items:
+              - { key: pipeline_pyspark.py, path: pipeline_pyspark.py }
+        - name: tmp
+          emptyDir: {}

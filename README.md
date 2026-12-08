@@ -7,6 +7,8 @@
 - [`collecteur-velib/`](collecteur-velib/) : script Python + CronJob Kubernetes qui collecte 12 snapshots
   de la disponibilité temps réel (source : [data.gouv.fr](https://www.data.gouv.fr/datasets/velib-velos-et-bornes-disponibilite-temps-reel))
   et les dépose sur S3. Voir son [README](collecteur-velib/README.md).
+- [`k8s/`](k8s/) : manifests Kubernetes du pipeline complet (ConfigMap, Secret modèle, CronJob de collecte,
+  Jobs dbt, PySpark et Iceberg, variante Spark Operator). Voir son [README](k8s/README.md).
 
 ## Données
 
