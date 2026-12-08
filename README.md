@@ -9,6 +9,8 @@
   et les dépose sur S3. Voir son [README](collecteur-velib/README.md).
 - [`docs/REPRODUCTIBILITE.md`](docs/REPRODUCTIBILITE.md) : procédure pas à pas pour rejouer tout le pipeline
   (dbt + DuckDB, benchmark, PySpark, Iceberg) sur un autre compte Onyxia, avec les captures à prendre.
+- [`k8s/`](k8s/) : manifests Kubernetes du pipeline complet (ConfigMap, Secret modèle, CronJob de collecte,
+  Jobs dbt, PySpark et Iceberg, variante Spark Operator). Voir son [README](k8s/README.md).
 
 ## Données
 

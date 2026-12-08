@@ -1,0 +1,65 @@
+# Variante Spark Operator (kubeflow/spark-operator) du Job velib-pyspark-etl.
+# À utiliser à la place de job-pyspark-etl.yaml si l'opérateur est installé sur le cluster
+# (CRD sparkapplications.sparkoperator.k8s.io + webhook activé pour les volumes / envFrom).
+#
+#   kubectl apply -f k8s/sparkapplication-pyspark.yaml
+#   kubectl get sparkapplication velib-pyspark-etl -w
+#   kubectl logs -f velib-pyspark-etl-driver
+#
+# Remarque : pipeline_pyspark.py force master("local[2]"), donc tout le calcul se fait
+# dans le pod driver ; l'executor déclaré ici est le minimum exigé par l'opérateur.
+# Pour profiter des executors, retirer .master("local[2]") du script.
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  name: velib-pyspark-etl
+  labels:
+    app: velib-pyspark
+    app.kubernetes.io/part-of: velib-pipeline
+spec:
+  type: Python
+  pythonVersion: "3"
+  mode: cluster
+  image: apache/spark:4.3.0-python3
+  imagePullPolicy: IfNotPresent
+  mainApplicationFile: local:///app/pipeline_pyspark.py
+  sparkVersion: "4.3.0"
+  deps:
+    packages:
+      - org.apache.hadoop:hadoop-aws:3.5.0
+  sparkConf:
+    spark.jars.ivy: /tmp/.ivy2
+  restartPolicy:
+    type: Never
+  timeToLiveSeconds: 86400
+  volumes:
+    - name: code
+      configMap:
+        name: velib-pyspark-code
+        items:
+          - { key: pipeline_pyspark.py, path: pipeline_pyspark.py }
+  driver:
+    cores: 2
+    memory: 1536m
+    serviceAccount: spark          # compte de service créé avec l'opérateur (à adapter)
+    labels:
+      app: velib-pyspark
+    envFrom:
+      - configMapRef:
+          name: velib-pipeline-config
+      - secretRef:
+          name: velib-s3-credentials
+    volumeMounts:
+      - name: code
+        mountPath: /app
+  executor:
+    instances: 1
+    cores: 1
+    memory: 1g
+    labels:
+      app: velib-pyspark
+    envFrom:
+      - configMapRef:
+          name: velib-pipeline-config
+      - secretRef:
+          name: velib-s3-credentials

@@ -20,3 +20,6 @@ logs/
 # Fichiers temporaires
 snapshots/
 *.log
+
+# Schémas téléchargés par k8s/valider_manifests.py
+k8s/.schemas/

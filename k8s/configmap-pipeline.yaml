@@ -1,0 +1,42 @@
+# Configuration non sensible du pipeline Vélib (médaillon Bronze / Silver / Gold sur S3).
+# Injectée dans tous les Jobs via envFrom (comme dans le lab 2 du cours).
+# Les identifiants S3 sont dans le Secret velib-s3-credentials (voir secret-s3.example.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: velib-pipeline-config
+  labels:
+    app.kubernetes.io/part-of: velib-pipeline
+data:
+  # --- Stockage S3 (Onyxia / SeaweedFS) ---
+  LAB_BUCKET_NAME: "user-t-darmon-ece"            # <-- votre bucket = votre namespace Onyxia
+  AWS_S3_ENDPOINT: "s3.seaweedfs.adm.adaltas.cloud"
+  AWS_DEFAULT_REGION: "us-east-1"
+  # Variables lues par le collecteur (collecteur-velib/collect_velib.py)
+  S3_BUCKET: "user-t-darmon-ece"                  # <-- même valeur que LAB_BUCKET_NAME
+  S3_ENDPOINT_URL: "https://s3.seaweedfs.adm.adaltas.cloud"
+  S3_PREFIX: "raw/velib"
+  TZ_NAME: "Europe/Paris"
+
+  # --- Chemins des couches (documentation ; les scripts les reconstruisent depuis LAB_BUCKET_NAME) ---
+  BRONZE_PATH: "s3://user-t-darmon-ece/raw/velib"
+  SILVER_DBT_PATH: "s3://user-t-darmon-ece/processed/silver_dbt"
+  GOLD_DBT_PATH: "s3://user-t-darmon-ece/processed/gold_dbt"
+  SILVER_SPARK_PATH: "s3a://user-t-darmon-ece/processed/silver_spark"
+  GOLD_SPARK_PATH: "s3a://user-t-darmon-ece/processed/gold_spark"
+  ICEBERG_WAREHOUSE: "s3://user-t-darmon-ece/warehouse_iceberg"
+
+  # Vue d'ensemble du pipeline, montable comme fichier si besoin
+  application.yaml: |
+    pipeline:
+      name: velib-bronze-silver-gold
+      etapes:
+        - collecte    : CronJob velib-snapshots      -> raw/velib/<date>/<matin|soir>/*.csv
+        - dbt         : Job velib-dbt-silver-gold    -> processed/silver_dbt, processed/gold_dbt (Parquet)
+        - pyspark     : Job velib-pyspark-etl        -> processed/silver_spark, processed/gold_spark (Parquet)
+        - iceberg     : Job velib-iceberg-verif      -> warehouse_iceberg (2 snapshots, time travel, écart DuckDB/Spark)
+    storage:
+      type: s3
+      endpoint: s3.seaweedfs.adm.adaltas.cloud
+      region: us-east-1
+      path_style: true

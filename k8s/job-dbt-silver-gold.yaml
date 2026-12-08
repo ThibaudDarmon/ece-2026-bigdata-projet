@@ -1,0 +1,64 @@
+# Job dbt + DuckDB : Bronze (CSV) -> Silver et Gold (Parquet sur S3), puis les 14 tests qualité.
+# Équivalent Kubernetes de src/scripts/run_dbt.sh (dbt build).
+#
+# Le projet dbt est monté depuis la ConfigMap velib-dbt-project (creer-configmaps-code.sh),
+# puis copié dans /work car dbt écrit target/ et logs/ dans le dossier du projet.
+# Si vous ajoutez un modèle dbt, ajoutez-le aussi dans "items" ci-dessous et dans le script.
+#
+#   kubectl apply -f k8s/job-dbt-silver-gold.yaml
+#   kubectl logs -f job/velib-dbt-silver-gold
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: velib-dbt-silver-gold
+  labels:
+    app: velib-dbt
+    app.kubernetes.io/part-of: velib-pipeline
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 86400     # le Job (et ses logs) disparaît au bout de 24 h
+  template:
+    metadata:
+      labels:
+        app: velib-dbt
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dbt
+          image: python:3.14-slim     # même version que .python-version
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              pip install --quiet --no-cache-dir "dbt-duckdb>=1.11.1" "duckdb>=2.0.1"
+              mkdir -p /work && cp -rL /dbt-src/. /work/ && rm -rf /work/..?*
+              cd /work
+              echo "=== dbt build (DuckDB -> S3 Parquet) | bucket : $LAB_BUCKET_NAME | $(date) ==="
+              dbt build --project-dir /work --profiles-dir /work
+          envFrom:
+            - configMapRef:
+                name: velib-pipeline-config
+            - secretRef:
+                name: velib-s3-credentials
+          volumeMounts:
+            - name: dbt-project
+              mountPath: /dbt-src
+              readOnly: true
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits:   { cpu: "2",  memory: 2Gi }
+      volumes:
+        - name: dbt-project
+          configMap:
+            name: velib-dbt-project
+            # Les clés de la ConfigMap sont plates ; "items" recrée l'arborescence dbt.
+            items:
+              - { key: dbt_project.yml,                   path: dbt_project.yml }
+              - { key: profiles.yml,                      path: profiles.yml }
+              - { key: schema.yml,                        path: models/schema.yml }
+              - { key: stg_velib_snapshots.sql,           path: models/silver/stg_velib_snapshots.sql }
+              - { key: dim_station.sql,                   path: models/silver/dim_station.sql }
+              - { key: gold_commune_fenetre.sql,          path: models/gold/gold_commune_fenetre.sql }
+              - { key: gold_top_saturation.sql,           path: models/gold/gold_top_saturation.sql }
+              - { key: assert_velos_sum_matches_total.sql, path: tests/assert_velos_sum_matches_total.sql }
