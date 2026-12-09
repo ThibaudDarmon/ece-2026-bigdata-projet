@@ -1,6 +1,6 @@
 ---
 title: "Les Vélib' au fil du temps : disponibilité des stations le matin et le soir"
-subtitle: "Framework Big Data, ECE 2026 · DARMON Thibaud, KESSALI Arys · Groupe [à compléter]"
+subtitle: "Framework Big Data, ECE 2026 · DARMON Thibaud, KESSALI Arys · Groupe Gr04"
 lang: fr
 ---
 
