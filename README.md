@@ -28,7 +28,7 @@ Le réseau se vide-t-il le soir, et dans quelles communes le déséquilibre est-
 
 ```bash
 git clone https://github.com/ThibaudDarmon/ece-2026-bigdata-projet.git && cd ece-2026-bigdata-projet
-uv sync --no-install-project                            # 0. dépendances
+uv sync                                                 # 0. dépendances
 ./src/scripts/upload_raw_s3.sh                          # 1. Bronze : 18 CSV vers raw/velib/
 uv run python src/scripts/audit_qualite_duckdb.py       # 2. audit qualité (6 100 lignes sans métadonnées)
 ./src/scripts/run_dbt.sh                                # 3. Silver + Gold dbt/DuckDB, attendu PASS=18

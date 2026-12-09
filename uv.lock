@@ -450,7 +450,7 @@ wheels = [
 [[package]]
 name = "ece-2026-bigdata-projet"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "boto3" },
     { name = "dbt-duckdb" },
