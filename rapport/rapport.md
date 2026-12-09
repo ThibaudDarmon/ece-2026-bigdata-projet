@@ -36,6 +36,14 @@ chaque modèle en Parquet sur S3 et exécute 14 tests [02]. La même chaîne est
 en deux ajouts pour démontrer le chargement incrémental et le *time travel* [04]. Tout tourne dans un service
 VSCode-PySpark d'Onyxia ; le bucket est déduit de `$KUBERNETES_NAMESPACE`, sans chemin codé en dur.
 
+**Kubernetes** (`k8s/`). La chaîne est aussi décrite en manifests : une ConfigMap pour le bucket et les
+chemins Bronze/Silver/Gold, un Secret modèle pour les clés S3 temporaires, le code monté par ConfigMaps,
+un CronJob de collecte (fuseau `Europe/Paris`, plafond de 12 fichiers, suspendu une fois la collecte faite),
+puis trois Jobs (`dbt build`, PySpark, Iceberg + vérification) avec `backoffLimit`, `activeDeadlineSeconds`
+et `ttlSecondsAfterFinished`, et une variante SparkApplication pour le Spark Operator. Les 7 manifests sont
+validés contre les schémas de Kubernetes 1.32 par `k8s/valider_manifests.py` ; le code monté par ConfigMap
+évite de maintenir une image et un registre.
+
 | Alternative envisagée | Notre mesure | Décision |
 |---|---|---|
 | Flux GBFS JSON (`station_status` + `station_information`) au lieu de l'export CSV | 750 Ko par relevé contre 194 Ko en CSV : 18 relevés feraient environ 13,5 Mo, hors de la limite de 5 Mo, et exigent une jointure | Écarté ; CSV retenu |
