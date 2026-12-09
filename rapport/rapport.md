@@ -4,7 +4,7 @@ subtitle: "Framework Big Data, ECE 2026 · DARMON Thibaud, KESSALI Arys · Group
 lang: fr
 ---
 
-**Dépôt Git :** <https://github.com/ThibaudDarmon/ece-2026-bigdata-projet> · Preuves : dossier `evidence/` (cité [01] à [06])
+**Dépôt Git :** <https://github.com/ThibaudDarmon/ece-2026-bigdata-projet> · Preuves : dossier `evidence/` (cité [01] à [12])
 
 # 1. Problématique et jeu de données
 
@@ -109,4 +109,13 @@ vides) ; les écarts entre communes deviendraient statistiquement interprétable
 | [04] | `04_iceberg_timetravel_verif.png` | Iceberg 2 snapshots, *time travel*, vérification croisée 0 écart (7 déc. 2026) |
 | [05] | `05_s3_processed.png` | Contenu S3 des données traitées (`processed/`, `warehouse_iceberg/`, 8 déc. 2026) |
 | [06] | `06_benchmark.png` | Sortie de `benchmark_csv_vs_parquet.py` (8 déc. 2026) |
+| [07] | `07_s3_raw_velib_thibaud.png` | Reproduction, compte `user-t-darmon-ece` (9 déc. 2026) : upload Bronze, 18 fichiers |
+| [08] | `08a/08b_dbt_build_thibaud.png` | Reproduction : `dbt build`, `PASS=18` |
+| [09] | `09_benchmark_csv_parquet_thibaud.png` | Reproduction : benchmark CSV vs Parquet |
+| [10] | `10a/10b_pyspark_run_thibaud.png` | Reproduction : PySpark, 27 450 lignes Silver, 6 100 réparées |
+| [11] | `11_iceberg_verif_thibaud.png` | Reproduction : Iceberg 2 snapshots, vérification croisée 0 écart (16h13) |
+| [12] | `12_s3_bucket_raw_processed_thibaud.png` | Reproduction : contenu du bucket, brut (`raw/`) et traité (`processed/`, `warehouse_iceberg/`) |
+
+Les captures [07] à [12] montrent le pipeline rejoué de bout en bout sur un second compte Onyxia, à partir
+du seul dépôt Git, en suivant `docs/REPRODUCTIBILITE.md` : mêmes résultats que le run de référence.
 
